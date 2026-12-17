@@ -1,9 +1,11 @@
 defmodule Islands.Engine.IE do
   @moduledoc false
 
-  ## Example of an IEx session in a named node...
+  ## Example IEx session on a named node...
   #
-  #   iex --sname islands_engine -S mix  (Xterm colors)
+  #   cd ../islands_engine
+  #
+  #   iex --sname islands_engine -S mix
   #
   #   use Islands.Engine.IE
   #   print_tiles()
@@ -21,22 +23,25 @@ defmodule Islands.Engine.IE do
   #   Island.new(:l_shape, coord)
   #   Island.new(:dot, coord)
 
-  ## Example of IEx sessions in different nodes...
+  ## Example IEx sessions on two named nodes (ideally side by side)...
   #
-  #   iex --sname c1 -S mix (Xterm colors)
+  #   cd ../islands_text_client
+  #
+  #   iex --sname c1 -S mix
   #
   #   Islands.Text.Client.start("Eden", "Adam", :m, mode: :auto)
   #
-  #   iex --sname c2 -S mix (Xterm colors)
+  #   iex --sname c2 -S mix
   #
   #   Islands.Text.Client.join("Eden", "Eve", :f, mode: :auto)
 
-  ## Example of an IEx session...
+  ## Example IEx session...
   #
-  #   iex -S mix (Xterm colors)
+  #   cd ../islands_engine
+
+  #   iex -S mix
   #
   #   use Islands.Engine.IE
-  #   import Engine, only: [position_all_islands: 2]
   #   :observer.start
   #   pid = self()
   #   {:ok, red_sun_pid} = Engine.new_game("red-sun", "Ed", :m, pid)
@@ -45,9 +50,9 @@ defmodule Islands.Engine.IE do
   #   {:ok, icy_moon_pid} = Engine.new_game("icy-moon", "Eve", :f, pid)
   #   red_sun_pid == Engine.game_pid("red-sun")
   #   icy_moon_pid == Engine.game_pid("icy-moon")
-  #   ["icy-moon", "red-sun"] == Engine.game_names
+  #   ["icy-moon", "red-sun"] == Engine.game_names()
   #   game_names = :ets.match(Ets, {{GameServer, :"$1"}, :_})
-  #   [["icy-moon"], ["red-sun"]] == game_names
+  #   [["icy-moon"], ["red-sun"]] == Enum.sort(game_names)
   #   %Tally{} = Engine.add_player("red-sun", "Liz", :f, pid)
   #   :ok = position_all_islands("red-sun", :player1) |> Tally.summary(:player1)
 
@@ -55,6 +60,11 @@ defmodule Islands.Engine.IE do
 
   alias Islands.Grid.Tile
   alias Islands.{Coord, Engine, Game, Island, Player, PlayerID, Tally}
+
+  @between_dyn_sup_kills get_env(:between_dyn_sup_kills)
+  @between_sup_kills get_env(:between_sup_kills)
+  @between_server_kills get_env(:between_server_kills)
+  @between_registration_checks get_env(:between_registration_checks)
 
   defmacro __using__(_options) do
     quote do
@@ -80,6 +90,8 @@ defmodule Islands.Engine.IE do
         GameRecovery,
         GameServer,
         GenServerProxy,
+        Guards,
+        IE,
         Log,
         TopSup
       }
@@ -105,42 +117,45 @@ defmodule Islands.Engine.IE do
         Tally
       }
 
+      import Engine, only: [position_all_islands: 2]
       :ok
     end
   end
 
-  ## Example of an IEx session...
+  ## Example IEx session...
   #
-  #   iex -S mix (Xterm colors)
+  #   cd ../islands_engine
+  #
+  #   iex -S mix
   #
   #   use Islands.Engine.IE
-  #   import Engine, only: [position_all_islands: 2]
   #   :observer.start # optional
   #   pid = self()
   #   new_games(2) # starts 2 new games with last called "blue-moon"
   #   :ets.match(Ets, {{GameServer, :"$1"}, :_})
-  #   Engine.game_names
+  #   Engine.game_names()
   #   %Tally{} = Engine.add_player(blue_moon, "Liz", :f, pid)
   #   :ok = position_all_islands(blue_moon, :player1) |> Tally.summary(:player1)
-  #   Reset.reset_logs([:debug]) # optional
-  #   :ok = position_island(blue_moon, 3, 2, +500) # and check the logs
+  #   :ok = Reset.reset_logs(:all) # optional
+  #   :ok = position_island(blue_moon, 3, 2, +366) # and check the logs
   #   :ok = Engine.tally(blue_moon, :player1) |> Tally.summary(:player1)
 
-  ## Example of an IEx session...
+  ## Example IEx session...
   #
-  #   iex -S mix (Xterm colors)
+  #   cd ../islands_engine
+  #
+  #   iex -S mix
   #
   #   use Islands.Engine.IE
-  #   import Engine, only: [position_all_islands: 2]
   #   :observer.start # optional
   #   pid = self()
   #   new_games(166) # starts 166 new games with last called "blue-moon"
   #   :ets.match(Ets, {{GameServer, :"$1"}, :_})
-  #   Engine.game_names
+  #   Engine.game_names()
   #   %Tally{} = Engine.add_player(blue_moon, "Liz", :f, pid)
   #   :ok = position_all_islands(blue_moon, :player1) |> Tally.summary(:player1)
-  #   Reset.reset_logs([:debug]) # optional
-  #   :ok = position_island(DynGameSup, 3, 2, +333) # and check the logs
+  #   :ok = Reset.reset_logs(:all) # optional
+  #   :ok = position_island(DynGameSup, 3, 2, +500) # and check the logs
   #   :ok = Engine.tally(blue_moon, :player1) |> Tally.summary(:player1)
 
   @spec print_tiles :: :ok
@@ -199,9 +214,9 @@ defmodule Islands.Engine.IE do
 
   @spec new_games(pos_integer) :: [{Game.name(), Supervisor.on_start_child()}]
   def new_games(count) when count in 2..500 do
-    Enum.reduce(0..(count - 2), [blue_moon()], fn _, acc ->
-      [Game.haiku_name() | acc]
-    end)
+    for _ <- 0..(count - 2), reduce: [blue_moon()] do
+      acc -> [Game.haiku_name() | acc]
+    end
     |> Enum.map(fn name ->
       {name, Engine.new_game(name, player_name(), gender(), pid())}
     end)
@@ -263,14 +278,14 @@ defmodule Islands.Engine.IE do
   defp pause(sup_or_server, adjustment)
 
   defp pause(Islands.Engine.DynGameSup, adjustment),
-    do: get_env(:between_dyn_sup_kills) + adjustment
+    do: @between_dyn_sup_kills + adjustment
 
   defp pause(Islands.Engine.GameSup, adjustment),
-    do: get_env(:between_sup_kills) + adjustment
+    do: @between_sup_kills + adjustment
 
   defp pause(_server, adjustment),
-    do: get_env(:between_server_kills) + adjustment
+    do: @between_server_kills + adjustment
 
   @spec snooze :: pos_integer
-  defp snooze, do: get_env(:between_registration_checks)
+  defp snooze, do: @between_registration_checks
 end

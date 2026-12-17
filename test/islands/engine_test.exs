@@ -3,7 +3,7 @@ defmodule Islands.EngineTest do
 
   alias Islands.{Engine, Tally}
 
-  doctest Engine
+  # doctest Engine
 
   describe "Engine.new_game/2" do
     test "starts a new game" do

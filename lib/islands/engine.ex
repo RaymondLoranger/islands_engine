@@ -19,7 +19,7 @@ defmodule Islands.Engine do
   Starts a new game server process and supervises it.
   """
   @spec new_game(Game.name(), Player.name(), Player.gender(), pid) ::
-          Supervisor.on_start_child()
+          DynamicSupervisor.on_start_child()
   def new_game(game_name, player1_name, gender, pid)
       when valid?(game_name, player1_name, gender, pid) do
     child_spec = {GameServer, {game_name, player1_name, gender, pid}}
@@ -29,14 +29,14 @@ defmodule Islands.Engine do
   @doc """
   Stops a game server process normally. It won't be restarted.
   """
-  @spec end_game(Game.name()) :: :ok | {:error, term}
+  @spec end_game(Game.name()) :: :ok
   def end_game(game_name) when is_binary(game_name),
     do: stop(game_name, :shutdown)
 
   @doc """
   Stops a game at a player's request.
   """
-  @spec stop_game(Game.name(), PlayerID.t()) :: Tally.t() | {:error, term}
+  @spec stop_game(Game.name(), PlayerID.t()) :: Tally.t()
   def stop_game(game_name, player_id) when valid?(game_name, player_id),
     do: call(game_name, {:stop, player_id})
 
@@ -44,7 +44,7 @@ defmodule Islands.Engine do
   Adds the second player of a game.
   """
   @spec add_player(Game.name(), Player.name(), Player.gender(), pid) ::
-          Tally.t() | {:error, term}
+          Tally.t()
   def add_player(game_name, player2_name, gender, pid)
       when valid?(game_name, player2_name, gender, pid),
       do: call(game_name, {:add_player, player2_name, gender, pid})
@@ -58,7 +58,7 @@ defmodule Islands.Engine do
           Island.type(),
           Coord.row(),
           Coord.col()
-        ) :: Tally.t() | {:error, term}
+        ) :: Tally.t()
   def position_island(game_name, player_id, island_type, row, col)
       when valid?(game_name, player_id, island_type, row, col),
       do: call(game_name, {:position_island, player_id, island_type, row, col})
@@ -66,8 +66,7 @@ defmodule Islands.Engine do
   @doc """
   Positions all islands on the specified player's board.
   """
-  @spec position_all_islands(Game.name(), PlayerID.t()) ::
-          Tally.t() | {:error, term}
+  @spec position_all_islands(Game.name(), PlayerID.t()) :: Tally.t()
   def position_all_islands(game_name, player_id)
       when valid?(game_name, player_id),
       do: call(game_name, {:position_all_islands, player_id})
@@ -75,7 +74,7 @@ defmodule Islands.Engine do
   @doc """
   Declares all islands set for the specified player.
   """
-  @spec set_islands(Game.name(), PlayerID.t()) :: Tally.t() | {:error, term}
+  @spec set_islands(Game.name(), PlayerID.t()) :: Tally.t()
   def set_islands(game_name, player_id) when valid?(game_name, player_id),
     do: call(game_name, {:set_islands, player_id})
 
@@ -83,7 +82,7 @@ defmodule Islands.Engine do
   Lets the specified player guess a square on the opponent's board.
   """
   @spec guess_coord(Game.name(), PlayerID.t(), Coord.row(), Coord.col()) ::
-          Tally.t() | {:error, term}
+          Tally.t()
   def guess_coord(game_name, player_id, row, col)
       when valid_args?(game_name, player_id, row, col),
       do: call(game_name, {:guess_coord, player_id, row, col})
@@ -91,7 +90,7 @@ defmodule Islands.Engine do
   @doc """
   Returns the tally of a game for the specified player.
   """
-  @spec tally(Game.name(), PlayerID.t()) :: Tally.t() | {:error, term}
+  @spec tally(Game.name(), PlayerID.t()) :: Tally.t()
   def tally(game_name, player_id) when valid?(game_name, player_id),
     do: call(game_name, {:tally, player_id})
 
@@ -115,8 +114,7 @@ defmodule Islands.Engine do
   end
 
   @doc """
-  Returns the pid of the game server process registered via the
-  given `game_name`, or `nil` if no such process is registered.
+  Returns the PID of the game server for `game_name`, or nil if unregistered.
   """
   @spec game_pid(Game.name()) :: pid | nil
   def game_pid(game_name),
@@ -124,7 +122,7 @@ defmodule Islands.Engine do
 
   ## Private functions
 
-  @spec game_name(term) :: Game.name() | atom
+  @spec game_name(term) :: Game.name() | nil
   defp game_name({GameServer, game_name}), do: game_name
   defp game_name(_), do: nil
 end

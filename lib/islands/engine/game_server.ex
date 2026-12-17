@@ -59,24 +59,6 @@ defmodule Islands.Engine.GameServer do
     game
   end
 
-  ## Private functions
-
-  @spec key(Game.name()) :: tuple
-  defp key(game_name), do: {GameServer, game_name}
-
-  @spec game(Game.name(), Player.name(), Player.gender(), pid) :: Game.t()
-  defp game(game_name, player1_name, gender, pid) do
-    case :ets.lookup(@ets, key(game_name)) do
-      [] ->
-        :ok = Log.info(:spawned, {game_name, player1_name, __ENV__})
-        Game.new(game_name, player1_name, gender, pid) |> save()
-
-      [{_key, game}] ->
-        :ok = Log.info(:restarted, {game_name, player1_name, __ENV__})
-        game
-    end
-  end
-
   ## Callbacks
 
   @spec init({Game.name(), Player.name(), Player.gender(), pid}) ::
@@ -117,16 +99,34 @@ defmodule Islands.Engine.GameServer do
 
   @spec terminate(term, Game.t()) :: true
   def terminate(reason = :shutdown, game) do
-    :ok = Log.info(:terminate, {reason, game, __ENV__})
+    :ok = Log.info(:terminating, {reason, game, __ENV__})
     true = :ets.delete(@ets, key(game.name))
     # Ensure message logged before exiting...
     # Process.sleep(@wait)
   end
 
   def terminate(reason, game) do
-    :ok = Log.error(:terminate, {reason, game, __ENV__})
+    :ok = Log.error(:terminating, {reason, game, __ENV__})
     true = :ets.delete(@ets, key(game.name))
     # Ensure message logged before exiting...
     # Process.sleep(@wait)
+  end
+
+  ## Private functions
+
+  @spec key(Game.name()) :: tuple
+  defp key(game_name), do: {GameServer, game_name}
+
+  @spec game(Game.name(), Player.name(), Player.gender(), pid) :: Game.t()
+  defp game(game_name, player1_name, gender, pid) do
+    case :ets.lookup(@ets, key(game_name)) do
+      [] ->
+        :ok = Log.info(:spawning, {game_name, player1_name, __ENV__})
+        Game.new(game_name, player1_name, gender, pid) |> save()
+
+      [{_key, game}] ->
+        :ok = Log.info(:restarted, {game_name, player1_name, __ENV__})
+        game
+    end
   end
 end

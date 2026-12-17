@@ -3,11 +3,11 @@ defmodule Islands.Engine.Log do
 
   alias Islands.Engine.GameServer
 
-  error :terminate, {reason, game, env} do
+  error :terminating, {reason, game, env} do
     """
     \nTerminating game...
     • Server: #{GameServer.via(game.name) |> inspect() |> maybe_break(10)}
-    • Server PID: #{self() |> inspect()}
+    • Server PID: #{inspect(self())}
     • 'handle_call' request: #{inspect(game.request) |> maybe_break(25)}
     • 'terminate' reason: #{inspect(reason) |> maybe_break(22)}
     • Game being terminated: #{inspect(game) |> maybe_break(25)}
@@ -15,11 +15,11 @@ defmodule Islands.Engine.Log do
     """
   end
 
-  info :terminate, {reason, game, env} do
+  info :terminating, {reason, game, env} do
     """
     \nTerminating game...
     • Server: #{GameServer.via(game.name) |> inspect() |> maybe_break(10)}
-    • Server PID: #{self() |> inspect()}
+    • Server PID: #{inspect(self())}
     • 'handle_call' request: #{inspect(game.request) |> maybe_break(25)}
     • 'terminate' reason: #{inspect(reason) |> maybe_break(22)}
     • Game being terminated: #{inspect(game) |> maybe_break(25)}
@@ -31,19 +31,19 @@ defmodule Islands.Engine.Log do
     """
     \nSaving game...
     • Server: #{GameServer.via(game.name) |> inspect() |> maybe_break(10)}
-    • Server PID: #{self() |> inspect()}
+    • Server PID: #{inspect(self())}
     • 'handle_call' request: #{inspect(game.request) |> maybe_break(25)}
     • Game being saved: #{inspect(game) |> maybe_break(20)}
     #{from(env, __MODULE__)}\
     """
   end
 
-  info :spawned, {game_name, player1_name, env} do
+  info :spawning, {game_name, player1_name, env} do
     """
-    \nSpawned game server process...
+    \nSpawning game server process...
     • Game name: #{game_name}
     • Player 1 name: #{player1_name}
-    • Server PID: #{self() |> inspect()}
+    • Server PID: #{inspect(self())}
     #{from(env, __MODULE__)}\
     """
   end
@@ -53,7 +53,7 @@ defmodule Islands.Engine.Log do
     \nRestarted game server process...
     • Game name: #{game_name}
     • Player 1 name: #{player1_name}
-    • Server PID: #{self() |> inspect()}
+    • Server PID: #{inspect(self())}
     #{from(env, __MODULE__)}\
     """
   end
@@ -63,7 +63,7 @@ defmodule Islands.Engine.Log do
     \nGame server process timed out...
     • Game name: #{game.name}
     • Timeout: #{round(timeout / 1000 / 60)} min
-    • Server PID: #{self() |> inspect()}
+    • Server PID: #{inspect(self())}
     #{from(env, __MODULE__)}\
     """
   end

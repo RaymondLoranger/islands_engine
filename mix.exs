@@ -27,7 +27,8 @@ defmodule Islands.Engine.Mixfile do
 
   defp package do
     [
-      files: ["lib", "mix.exs", "README*", "config/persist*.exs"],
+      files: ~w[lib mix.exs README* config/persist*.exs images],
+      exclude_patterns: ["lib/islands/engine/ie.ex"],
       maintainers: ["Raymond Loranger"],
       licenses: ["MIT"],
       links: %{"GitHub" => source_url()}

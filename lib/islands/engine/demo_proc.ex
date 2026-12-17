@@ -19,7 +19,7 @@ defmodule Islands.Engine.DemoProc do
 
   ## Private functions
 
-  @spec loop() :: no_return
+  @spec loop() :: :ok
   defp loop() do
     receive do
       message ->
