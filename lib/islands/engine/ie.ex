@@ -155,7 +155,7 @@ defmodule Islands.Engine.IE do
   #   %Tally{} = Engine.add_player(blue_moon, "Liz", :f, pid)
   #   :ok = position_all_islands(blue_moon, :player1) |> Tally.summary(:player1)
   #   :ok = Reset.reset_logs(:all) # optional
-  #   :ok = position_island(DynGameSup, 3, 2, +500) # and check the logs
+  #   :ok = position_island(DynGameSup, 3, 2, +999) # and check the logs
   #   :ok = Engine.tally(blue_moon, :player1) |> Tally.summary(:player1)
 
   @spec print_tiles :: :ok

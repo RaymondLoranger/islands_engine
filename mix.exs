@@ -4,7 +4,7 @@ defmodule Islands.Engine.Mixfile do
   def project do
     [
       app: :islands_engine,
-      version: "0.2.65",
+      version: "0.2.66",
       elixir: "~> 1.11",
       start_permanent: Mix.env() == :prod,
       name: "Islands Engine",
@@ -28,7 +28,7 @@ defmodule Islands.Engine.Mixfile do
   defp package do
     [
       files: ~w[lib mix.exs README* config/persist*.exs images],
-      exclude_patterns: ["lib/islands/engine/ie.ex"],
+      exclude_patterns: ["lib/islands/engine/ie.ex", "config/persist_ie*.exs"],
       maintainers: ["Raymond Loranger"],
       licenses: ["MIT"],
       links: %{"GitHub" => source_url()}
