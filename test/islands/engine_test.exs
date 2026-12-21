@@ -5,7 +5,7 @@ defmodule Islands.EngineTest do
 
   # doctest Engine
 
-  describe "Engine.new_game/2" do
+  describe "Engine.new_game/4" do
     test "starts a new game" do
       me = self()
       {:ok, game_id} = Engine.new_game("Arcade", "Meg", :f, me)

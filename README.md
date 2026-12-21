@@ -11,7 +11,7 @@ Add `islands_engine` to your list of dependencies in `mix.exs`:
 ```elixir
 def deps do
   [
-    {:islands_engine, "~> 0.1"}
+    {:islands_engine, "~> 0.2"}
   ]
 end
 ```
@@ -24,5 +24,7 @@ remains undisturbed.
 
 The processes identified by their PIDs are game servers: each holds a game
 struct as its state. Multiple games can be played simultaneously.
+
+If on GitHub, you can click on the image below to enlarge it.
 
 ## ![engine_app](images/islands_engine_app.png)
